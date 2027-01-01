@@ -1,7 +1,7 @@
 {
   "name": "dsh-context-budget",
   "version": "0.1.0",
-  "description": "Share repeated schedule result types in the DeepSeek Harness tool reference.",
+  "description": "Update the DeepSeek Harness tool reference incrementally and share repeated schedule types.",
   "private": true,
   "type": "module",
   "exports": {
