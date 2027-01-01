@@ -1,13 +1,17 @@
 # DSH context budget
 
-A small Host plugin for DeepSeek Harness that reduces repeated tool documentation without changing tool behavior.
+This Host plugin reduces repeated tool documentation in DeepSeek Harness. It changes the generated `run_code` reference, not the tools, their arguments, or their permissions.
 
 ## What changes
 
-The Host rewrites only the generated TypeScript reference in `tools:sdk`. Four schedule results share one `DshScheduleTask` type. Its common fields appear once, followed by the seven timing variants. Arguments, error results, descriptions and other tools stay intact. No tool is added.
+The first request includes the full current tool reference. After that, adding or editing a tool sends only its definition. Removing a tool sends a short notice. An unchanged list contributes nothing new. A change to the common preamble, such as the Bash usage example, updates that part separately.
 
-The plugin leaves unfamiliar layouts and incomplete tool sets alone. It neither reads nor changes tasks. It cannot reclaim text already present in an existing conversation. Disable the bundle and start a new session to return to the original reference.
+The plugin gives each binding a stable name and keeps its order independent of list position. DSH compares these sections with the committed `systemSections` state. There is no separate cache or conversation log. An existing unsplit reference serves as the baseline until DSH rebuilds the prompt. Normal compaction restores the current set, not a sequence of past changes.
 
-## Use and test
+Four schedule results share one `DshScheduleTask` type when their common fields match. The plugin never reads or changes scheduled tasks.
 
-Install the local directory as a bundle with Plugin Manager. Follow its activation instructions, then start a new session. Run `npm test` to check the rewrite and its fallback behavior. The tests use generated examples, not a live scheduler.
+## Compatibility and fallback
+
+Tested with DSH 0.4.1-alpha.1. Complete prompts take precedence. An unsupported SDK layout or missing session state falls back to a single reference. The plugin does not shorten past messages, native tool schemas, or other prompt sections.
+
+Install the local directory with Plugin Manager and follow its activation instructions. To revert, disable the plugin and start a new session. Run `npm test` to check incremental updates, legacy sessions, fallback behavior, and schedule type expansion. Tests use generated examples.
